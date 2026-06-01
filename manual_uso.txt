@@ -1,0 +1,100 @@
+Comandos para evaluar cada modelo:
+modelo navegación: "python3 agente_sarsa_navegacion.py eval" (modelo: models/agente_definitivo_navegacion.npz)
+modelo entorno 1 sarsa: "python3 agente_sarsa_entorno1.py eval" (modelo: models/agente_definitivo_ent1.npz)
+modelo entorno 1 dqn: "python3 agente_dqn_entorno1.py eval" (modelo: models/justpick_SB3_nep3000_eps0.4-to-0.05_gamma0.94_lr0.0005_bs256_tau0.3.zip)
+modelo entorno 2 dqn: "python3 agente_dqn_entorno2.py eval" (modelo: models/justpick_SB3_nep7000_eps0.4-to-0.05_gamma0.95_lr0.0005_bs256_tau0.3.zip)
+modelo entorno 3 dqn: "python3 agente_dqn_entorno3.py eval" (modelo: models/justpick_SB3_nep6000_eps0.4-to-0.05_gamma0.94_lr0.0005_bs256_tau0.3.zip)
+
+nota: Si se quisiera entrenar se pondría train en vez de eval o con quitar el eval ya entrenaría.
+
+
+
+CONFIGURACIÓN MODELOS:
+
+Modelo navegaciÓn Sarsa:
+
+Learning rate (alpha):   0.01
+Discount factor (gamma): 0.995
+Epsilon inicial:         0.8
+Episodios para entrenar: 30000
+
+Modelo entorno 1 Sarsa:
+
+Learning rate (alpha):   0.02
+Discount factor (gamma): 0.99
+Epsilon inicial:         0.5
+Episodios para entrenar: 35000
+
+Modelo entorno 1 DQN (archivo: justpick_SB3_nep3000_eps0.4-to-0.05_gamma0.94_lr0.0005_bs256_tau0.3.zip)
+
+- Algoritmo: DQN (Stable-Baselines3, política MlpPolicy)
+- Arquitectura red Q: 2 capas ocultas de 256 neuronas con activación ReLU
+- Entorno: WarehouseEnv(just_pick=True, random_objects=False)  (entorno 1)
+- Episodios de entrenamiento: 3000
+- Pasos por episodio (max_t): 200  → pasos totales: 600000
+- Gamma (factor de descuento): 0.94
+- Learning rate pico: 5e-4, con scheduler:
+    - Warmup del 10% inicial: de 0.1·lr a lr
+    - Decaimiento lineal hasta 0.01·lr en el 90% restante del entrenamiento
+- Replay buffer: 25000 transiciones
+- Batch size: 256
+- Tau (soft update de la red target): 0.3
+- Exploración ε-greedy:
+    - Epsilon inicial: 0.4
+    - Epsilon final: 0.05
+    - exploration_fraction: 0.6 (se decae ε durante el 60% de los pasos)
+- Otros parámetros DQN:
+    - learning_starts: 10000 pasos
+    - train_freq: 4 (se entrena cada 4 pasos)
+    - gradient_steps: 1
+    - target_update_interval: 8000 pasos
+
+
+Modelo entorno 2 DQN (archivo: justpick_SB3_nep7000_eps0.4-to-0.05_gamma0.95_lr0.0005_bs256_tau0.3.zip)
+
+- Algoritmo: DQN (Stable-Baselines3, MlpPolicy)
+- Arquitectura red Q: 2 capas ocultas de 256 neuronas, activación ReLU
+- Entorno: WarehouseEnv(just_pick=False, random_objects=False)  (entorno 2: pick + entrega en zona fija)
+- Episodios de entrenamiento: 7000
+- Pasos por episodio (max_t): 200  → pasos totales: 1400000
+- Gamma: 0.95
+- Learning rate pico: 5e-4, con el mismo scheduler:
+    - Warmup 10%: de 0.1·lr a lr
+    - Decaimiento lineal hasta 0.01·lr
+- Replay buffer: 25000
+- Batch size: 256
+- Tau: 0.3
+- Exploración ε-greedy:
+    - Epsilon inicial: 0.4
+    - Epsilon final: 0.05
+    - exploration_fraction: 0.6
+- Otros:
+    - learning_starts: 10000
+    - train_freq: 4
+    - gradient_steps: 1
+    - target_update_interval: 8000
+
+
+Modelo entorno 3 DQN (archivo: justpick_SB3_nep6000_eps0.4-to-0.05_gamma0.94_lr0.0005_bs256_tau0.3.zip)
+
+- Algoritmo: DQN (Stable-Baselines3, MlpPolicy)
+- Arquitectura red Q: [256, 256], activación ReLU
+- Entorno: WarehouseEnv(just_pick=False, random_objects=True)
+  (mismo layout que entorno 2 pero con posiciones de objetos aleatorias en cada episodio)
+- Episodios de entrenamiento: 6000
+- Pasos por episodio (max_t): 200  → pasos totales: 1200000
+- Gamma: 0.94
+- Learning rate pico: 5e-4 con scheduler (warmup 10% y decaimiento hasta 0.01·lr)
+- Replay buffer: 25000
+- Batch size: 256
+- Tau: 0.3
+- Exploración ε-greedy:
+    - Epsilon inicial: 0.4
+    - Epsilon final: 0.05
+    - exploration_fraction: 0.6
+- Otros:
+    - learning_starts: 10000
+    - train_freq: 4
+    - gradient_steps: 1
+    - target_update_interval: 8000
+
